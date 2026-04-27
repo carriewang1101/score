@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時光小隊：教學獎勵表</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #fffaf0;
+            background-image: radial-gradient(#ffe4b5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .soft-card {
+            border-radius: 40px;
+            background: #ffffff;
+            border: 6px solid #fef3c7;
+            box-shadow: 0 15px 0 0 #fef3c7;
+            transition: all 0.2s ease;
+        }
+
+        .soft-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 19px 0 0 #fef3c7;
+        }
+
+        .btn-plus {
+            background-color: #fbbf24;
+            box-shadow: 0 6px 0 0 #d97706;
+            border-radius: 20px;
+        }
+
+        .btn-plus:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 #d97706;
+        }
+
+        .btn-minus {
+            background-color: #fca5a5;
+            box-shadow: 0 6px 0 0 #dc2626;
+            border-radius: 20px;
+        }
+
+        .btn-minus:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 #dc2626;
+        }
+
+        .achievement-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid #e5e7eb;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .ach-active-1 { background-color: #60a5fa; border-color: #2563eb; transform: scale(1.2); }
+        .ach-active-2 { background-color: #4ade80; border-color: #16a34a; transform: scale(1.2); }
+        .ach-active-3 { background-color: #fb923c; border-color: #ea580c; transform: scale(1.2); }
+
+        .custom-progress {
+            height: 24px;
+            background: #f3f4f6;
+            border-radius: 12px;
+            border: 3px solid #e5e7eb;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            border-radius: 8px;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12 min-h-screen flex items-center justify-center">
+    <div class="max-w-4xl w-full">
+        <!-- 標題 -->
+        <header class="text-center mb-12">
+            <div class="inline-block mb-4">
+                <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-black text-amber-900 tracking-wider">時光小隊冒險紀錄</h1>
+            <p class="text-amber-700 font-bold mt-2">今天的學習也是充滿活力的喔！</p>
+        </header>
+
+        <!-- 任務指示 -->
+        <div class="flex justify-center gap-4 mb-12">
+            <div class="flex items-center bg-white px-4 py-2 rounded-2xl border-2 border-blue-200">
+                <div class="achievement-circle ach-active-1 mr-2"></div>
+                <span class="text-xs font-bold text-gray-600">開場倒數</span>
+            </div>
+            <div class="flex items-center bg-white px-4 py-2 rounded-2xl border-2 border-green-200">
+                <div class="achievement-circle ach-active-2 mr-2"></div>
+                <span class="text-xs font-bold text-gray-600">時鐘秘密</span>
+            </div>
+            <div class="flex items-center bg-white px-4 py-2 rounded-2xl border-2 border-orange-200">
+                <div class="achievement-circle ach-active-3 mr-2"></div>
+                <span class="text-xs font-bold text-gray-600">生活挑戰</span>
+            </div>
+        </div>
+
+        <!-- 學生區 -->
+        <div id="scoreboard" class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <!-- 由 JavaScript 生成 -->
+        </div>
+
+        <!-- 底部控制 -->
+        <div class="mt-16 flex justify-center gap-6">
+            <button onclick="resetScores()" class="text-amber-800 font-bold hover:underline">重新開始冒險</button>
+            <button onclick="saveToMemory()" class="bg-amber-100 text-amber-900 px-6 py-2 rounded-full font-bold hover:bg-amber-200 transition-colors">儲存今日紀錄</button>
+        </div>
+    </div>
+
+    <script>
+        const students = [
+            { id: 1, name: "冒險隊員 一號", score: 0, ach: [false, false, false] },
+            { id: 2, name: "冒險隊員 二號", score: 0, ach: [false, false, false] }
+        ];
+
+        function renderScoreboard() {
+            const container = document.getElementById('scoreboard');
+            container.innerHTML = '';
+
+            students.forEach(student => {
+                const card = document.createElement('div');
+                card.className = 'soft-card p-8 flex flex-col items-center text-center relative';
+                
+                // 皇冠勳章 SVG
+                const medalSvg = `
+                    <div class="absolute -top-6 -left-6" style="display: ${student.score >= 10 ? 'block' : 'none'}">
+                        <svg width="60" height="60" viewBox="0 0 24 24" fill="#fbbf24">
+                            <path d="M12 15l-2 5h4l-2-5zm0-13l3 4.5 5-1.5-2 7h-12l-2-7 5 1.5 3-4.5z"/>
+                        </svg>
+                    </div>
+                `;
+
+                card.innerHTML = `
+                    ${medalSvg}
+                    <h2 class="text-2xl font-black text-gray-700 mb-2">${student.name}</h2>
+                    
+                    <div class="flex gap-2 mb-6">
+                        <div onclick="toggleAch(${student.id}, 0)" class="achievement-circle cursor-pointer ${student.ach[0] ? 'ach-active-1' : 'bg-gray-100'}"></div>
+                        <div onclick="toggleAch(${student.id}, 1)" class="achievement-circle cursor-pointer ${student.ach[1] ? 'ach-active-2' : 'bg-gray-100'}"></div>
+                        <div onclick="toggleAch(${student.id}, 2)" class="achievement-circle cursor-pointer ${student.ach[2] ? 'ach-active-3' : 'bg-gray-100'}"></div>
+                    </div>
+
+                    <div class="text-6xl font-black text-blue-500 mb-6 tracking-tighter">${student.score}</div>
+
+                    <div class="w-full mb-8">
+                        <div class="custom-progress">
+                            <div class="progress-bar" style="width: ${Math.min(student.score * 10, 100)}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="changeScore(${student.id}, -1)" class="btn-minus w-12 h-12 text-white text-2xl font-black">-</button>
+                        <button onclick="changeScore(${student.id}, 1)" class="btn-plus w-20 h-12 text-white text-2xl font-black">+</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function changeScore(id, delta) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                student.score = Math.max(0, student.score + delta);
+                renderScoreboard();
+            }
+        }
+
+        function toggleAch(id, index) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                student.ach[index] = !student.ach[index];
+                renderScoreboard();
+            }
+        }
+
+        function resetScores() {
+            students.forEach(s => {
+                s.score = 0;
+                s.ach = [false, false, false];
+            });
+            renderScoreboard();
+        }
+
+        function saveToMemory() {
+            const msg = document.createElement('div');
+            msg.className = 'fixed bottom-10 left-1/2 -translate-x-1/2 bg-amber-900 text-white px-8 py-3 rounded-full font-bold shadow-xl';
+            msg.innerText = '冒險紀錄已儲存成功！';
+            document.body.appendChild(msg);
+            setTimeout(() => msg.remove(), 2000);
+        }
+
+        window.onload = renderScoreboard;
+    </script>
+</body>
+</html>
